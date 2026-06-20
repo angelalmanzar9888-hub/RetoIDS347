@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>License Office</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="license.css">
+</head>
+<body>
+  <main class="license-admin">
+    <header class="top-nav license-nav">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <span class="top-title">License Office</span>
+      <nav class="admin-nav" aria-label="Back-office">
+        <a href="#overview">Dashboard</a>
+        <a href="#licenses">Licencias</a>
+        <a href="#issue">Emitir</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="outline-action nav-link" href="/">Inicio</a>
+        <button class="accent-action" type="button" id="refreshButton">Sync</button>
+      </div>
+    </header>
+
+    <section class="admin-hero" id="overview">
+      <div>
+        <p>Back-office universal</p>
+        <h1>Licenciamiento postcuantico</h1>
+      </div>
+      <p class="status-chip" id="officeStatus">Listo.</p>
+    </section>
+
+    <section class="metrics-row" aria-label="Metricas principales">
+      <article class="metric-card">
+        <span>Activas</span>
+        <strong id="activeLicenses">0</strong>
+      </article>
+      <article class="metric-card">
+        <span>Canceladas</span>
+        <strong id="cancelledLicenses">0</strong>
+      </article>
+      <article class="metric-card">
+        <span>Vencidas</span>
+        <strong id="expiredLicenses">0</strong>
+      </article>
+      <article class="metric-card">
+        <span>Validaciones 24h</span>
+        <strong id="validations24h">0</strong>
+      </article>
+    </section>
+
+    <section class="admin-content">
+      <section class="admin-panel table-panel" id="licenses">
+        <div class="panel-toolbar">
+          <div>
+            <p>Licencias</p>
+            <h2>Registro operativo</h2>
+          </div>
+          <div class="toolbar-actions">
+            <button class="outline-action" type="button" id="validateButton">Validar .lic</button>
+            <input class="sr-only" id="validateInput" type="file" accept=".lic,application/json">
+          </div>
+        </div>
+
+        <div class="license-table-wrap">
+          <table class="license-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Aplicacion</th>
+                <th>Cliente</th>
+                <th>Estado</th>
+                <th>Expira</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="licenseRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="admin-panel issue-card" id="issue">
+        <div class="panel-toolbar stacked">
+          <div>
+            <p>Nueva licencia</p>
+            <h2>Emitir acceso</h2>
+          </div>
+        </div>
+
+        <form id="licenseForm" class="license-form">
+          <div class="form-grid">
+            <label>App code<input name="applicationCode" value="sample-app" required></label>
+            <label>App name<input name="applicationName" value="Sample App" required></label>
+            <label>Cliente<input name="customerName" value="Cliente Demo" required></label>
+            <label>Email<input name="customerEmail" type="email" value="cliente@example.com" required></label>
+            <label>Expira<input name="expiresAt" type="date" required></label>
+            <label>Hardware hash<input name="hardwareHash" placeholder="opcional"></label>
+          </div>
+          <label>Features<input name="features" value="pro,offline,exports"></label>
+          <label>Success URL<input name="successUrl" value="https://example.com/access?license={license_id}"></label>
+          <label>Error URL<input name="errorUrl" value="https://example.com/license-error?reason={reason}"></label>
+          <button class="accent-action full" type="submit">Emitir .lic</button>
+        </form>
+
+        <div class="key-card">
+          <span>Clave publica ML-DSA</span>
+          <code id="publicKeyPreview">...</code>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="license.js"></script>
+</body>
+</html>

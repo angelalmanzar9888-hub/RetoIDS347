@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Runtime state. Do not commit generated private keys or license databases.
+src/QuantumLicense.Api/data/
+**/store.json
+**/store.json.tmp
+
+# Local logs and temporary files.
+*.log
+tmp/
+temp/
