@@ -47,6 +47,28 @@ public sealed class LicenseService
         return store.ReadAsync(db => db.Applications.OrderBy(app => app.Name).ToList());
     }
 
+    public Task<List<object>> GetCustomersAsync()
+    {
+        return store.ReadAsync(db => db.Customers
+            .OrderByDescending(customer => customer.CreatedAt)
+            .Select(customer =>
+            {
+                var licenses = db.Licenses.Where(license => license.CustomerId == customer.Id).ToList();
+                return (object)new
+                {
+                    customer.Id,
+                    customer.Name,
+                    customer.Email,
+                    customer.CreatedAt,
+                    licenses = licenses.Count,
+                    activeLicenses = licenses.Count(license => license.Status == LicenseStatuses.Active && license.ExpiresAt > DateTimeOffset.UtcNow),
+                    expiredLicenses = licenses.Count(license => license.Status == LicenseStatuses.Expired || license.ExpiresAt <= DateTimeOffset.UtcNow),
+                    cancelledLicenses = licenses.Count(license => license.Status == LicenseStatuses.Cancelled)
+                };
+            })
+            .ToList());
+    }
+
     public Task<List<object>> GetLicensesAsync()
     {
         return store.ReadAsync(db => db.Licenses
@@ -66,6 +88,71 @@ public sealed class LicenseService
                     applicationCode = app?.Code ?? "",
                     customer = customer?.Name ?? license.CustomerId,
                     customerEmail = customer?.Email ?? ""
+                };
+            })
+            .ToList());
+    }
+
+    public Task<object?> GetLicenseDetailAsync(string licenseId)
+    {
+        return store.ReadAsync<object?>(db =>
+        {
+            var license = db.Licenses.FirstOrDefault(item => item.Id == licenseId);
+            if (license is null)
+            {
+                return null;
+            }
+
+            var app = db.Applications.FirstOrDefault(item => item.Id == license.ApplicationId);
+            var customer = db.Customers.FirstOrDefault(item => item.Id == license.CustomerId);
+            var validations = db.Validations
+                .Where(validation => validation.LicenseId == license.Id)
+                .OrderByDescending(validation => validation.CreatedAt)
+                .Take(25)
+                .ToList();
+
+            return new
+            {
+                license.Id,
+                license.Status,
+                license.StatusReason,
+                license.IssuedAt,
+                license.NotBefore,
+                license.ExpiresAt,
+                license.CancelledAt,
+                license.Algorithm,
+                license.Signature,
+                Payload = license.Payload.Clone(),
+                application = app,
+                customer = customer,
+                validations
+            };
+        });
+    }
+
+    public Task<List<object>> GetValidationsAsync()
+    {
+        return store.ReadAsync(db => db.Validations
+            .OrderByDescending(validation => validation.CreatedAt)
+            .Take(250)
+            .Select(validation =>
+            {
+                var license = db.Licenses.FirstOrDefault(item => item.Id == validation.LicenseId);
+                var app = db.Applications.FirstOrDefault(item =>
+                    item.Id == validation.ApplicationId || (license is not null && item.Id == license.ApplicationId));
+                var customer = license is null ? null : db.Customers.FirstOrDefault(item => item.Id == license.CustomerId);
+                return (object)new
+                {
+                    validation.Id,
+                    validation.LicenseId,
+                    validation.ApplicationId,
+                    application = app?.Name ?? validation.ApplicationId,
+                    customer = customer?.Name ?? "",
+                    customerEmail = customer?.Email ?? "",
+                    validation.Result,
+                    validation.Reason,
+                    validation.HardwareHash,
+                    validation.CreatedAt
                 };
             })
             .ToList());

@@ -26,9 +26,25 @@ public static class LicenseApi
             return Results.Json(await licenses.GetApplicationsAsync());
         });
 
+        group.MapGet("/customers", async (LicenseService licenses) =>
+        {
+            return Results.Json(await licenses.GetCustomersAsync());
+        });
+
         group.MapGet("/licenses", async (LicenseService licenses) =>
         {
             return Results.Json(await licenses.GetLicensesAsync());
+        });
+
+        group.MapGet("/licenses/{licenseId}", async (string licenseId, LicenseService licenses) =>
+        {
+            var detail = await licenses.GetLicenseDetailAsync(licenseId);
+            return detail is null ? Results.NotFound() : Results.Json(detail);
+        });
+
+        group.MapGet("/validations", async (LicenseService licenses) =>
+        {
+            return Results.Json(await licenses.GetValidationsAsync());
         });
 
         group.MapPost("/licenses", async (GenerateLicenseRequest request, LicenseService licenses) =>

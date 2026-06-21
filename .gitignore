@@ -14,3 +14,7 @@ src/QuantumLicense.Api/data/
 *.log
 tmp/
 temp/
+
+# React admin frontend
+src/QuantumLicense.Admin/node_modules/
+src/QuantumLicense.Admin/dist/

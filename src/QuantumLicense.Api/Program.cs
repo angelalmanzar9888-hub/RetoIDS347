@@ -10,6 +10,7 @@ var app = builder.Build();
 
 var defaultFiles = new DefaultFilesOptions();
 defaultFiles.DefaultFileNames.Clear();
+defaultFiles.DefaultFileNames.Add("index.html");
 defaultFiles.DefaultFileNames.Add("license.html");
 
 app.UseDefaultFiles(defaultFiles);

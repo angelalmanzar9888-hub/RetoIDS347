@@ -7,6 +7,7 @@ Back-office modular para crear, firmar, validar y cancelar licencias con firmas 
 ```text
 src/
   QuantumLicense.Api/              API REST + panel admin estatico
+  QuantumLicense.Admin/            Frontend React estilo shadcn
   QuantumLicense.ClientValidator/  Validador offline para incrustar en apps cliente
 docs/
   security-notes.md                Notas de seguridad y siguientes pasos
@@ -24,16 +25,60 @@ Abre:
 http://127.0.0.1:5128/
 ```
 
+## Ejecutar Admin React en desarrollo
+
+Instala Node.js si no tienes `npm` disponible.
+
+```powershell
+cd .\src\QuantumLicense.Admin
+npm install
+npm run dev
+```
+
+En otra terminal corre la API:
+
+```powershell
+dotnet run --project .\src\QuantumLicense.Api\QuantumLicense.Api.csproj --urls http://127.0.0.1:5130
+```
+
+Abre:
+
+```text
+http://127.0.0.1:5173/
+```
+
+## Publicar React dentro de la API
+
+```powershell
+cd .\src\QuantumLicense.Admin
+npm run build
+```
+
+El build se genera en:
+
+```text
+src/QuantumLicense.Api/wwwroot
+```
+
+Luego la API servira el panel React desde:
+
+```text
+http://127.0.0.1:5128/
+```
+
 ## Endpoints principales
 
 ```text
 GET  /health
 GET  /api/licensing/dashboard
 GET  /api/licensing/applications
+GET  /api/licensing/customers
 GET  /api/licensing/licenses
+GET  /api/licensing/licenses/{licenseId}
 POST /api/licensing/licenses
 GET  /api/licensing/licenses/{licenseId}/file
 POST /api/licensing/licenses/{licenseId}/cancel
+GET  /api/licensing/validations
 POST /api/licensing/validate
 GET  /api/licensing/redirect/{licenseId}
 ```
